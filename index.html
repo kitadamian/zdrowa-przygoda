@@ -1,0 +1,1112 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="description" content="Zdrowa Przygoda - edukacyjna gra przeglądarkowa o zdrowym stylu życia, diecie, aktywności fizycznej i umysłowej. Autor: Damian Kita." />
+<title>Zdrowa Przygoda | Gra o zdrowym stylu życia</title>
+<style>
+  :root {
+    --bg: #f4f7f4;
+    --bg-card: #ffffff;
+    --bg-soft: #e8f0e8;
+    --text: #1c2b22;
+    --text-dim: #5b6b60;
+    --accent: #2e8b57;
+    --accent-dark: #1f6b42;
+    --accent-soft: #d7ecdd;
+    --warn: #d97706;
+    --danger: #dc2626;
+    --border: #d3dfd6;
+    --shadow: 0 2px 10px rgba(28, 43, 34, 0.08);
+    --radius: 14px;
+  }
+  html[data-theme="dark"] {
+    --bg: #10161a;
+    --bg-card: #1a232a;
+    --bg-soft: #212e37;
+    --text: #e6efe9;
+    --text-dim: #9db2a6;
+    --accent: #4ade80;
+    --accent-dark: #22c55e;
+    --accent-soft: #1d3a2b;
+    --warn: #fbbf24;
+    --danger: #f87171;
+    --border: #2c3a44;
+    --shadow: 0 2px 12px rgba(0, 0, 0, 0.4);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { font-size: 16px; }
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    transition: background 0.3s, color 0.3s;
+    line-height: 1.55;
+  }
+  header {
+    position: sticky; top: 0; z-index: 50;
+    background: var(--bg-card);
+    border-bottom: 2px solid var(--border);
+    box-shadow: var(--shadow);
+  }
+  .topbar {
+    max-width: 1100px; margin: 0 auto;
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 14px; flex-wrap: wrap;
+  }
+  .logo { font-size: 1.25rem; font-weight: 800; color: var(--accent); letter-spacing: 0.5px; display: flex; align-items: center; gap: 8px; }
+  .logo .leaf { font-size: 1.4rem; }
+  .spacer { flex: 1; }
+  .iconbtn {
+    background: var(--bg-soft); border: 1px solid var(--border); color: var(--text);
+    border-radius: 10px; padding: 7px 10px; font-size: 1rem; cursor: pointer;
+    transition: transform 0.15s, background 0.2s;
+  }
+  .iconbtn:hover { transform: translateY(-1px); }
+  .iconbtn.active { background: var(--accent); color: #fff; border-color: var(--accent-dark); }
+  nav.tabs {
+    max-width: 1100px; margin: 0 auto;
+    display: flex; gap: 4px; overflow-x: auto; padding: 0 10px 8px;
+    scrollbar-width: thin;
+  }
+  .tab {
+    background: transparent; border: none; color: var(--text-dim);
+    font-size: 0.92rem; font-weight: 600; padding: 8px 13px;
+    border-radius: 10px 10px 0 0; cursor: pointer; white-space: nowrap;
+    border-bottom: 3px solid transparent;
+  }
+  .tab.active { color: var(--accent); border-bottom-color: var(--accent); background: var(--bg-soft); }
+  main { max-width: 1100px; margin: 0 auto; padding: 16px 14px 60px; }
+  .panel { display: none; animation: fadein 0.25s ease; }
+  .panel.active { display: block; }
+  @keyframes fadein { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  .card {
+    background: var(--bg-card); border: 1px solid var(--border);
+    border-radius: var(--radius); box-shadow: var(--shadow);
+    padding: 16px; margin-bottom: 16px;
+  }
+  h1 { font-size: 1.5rem; margin-bottom: 8px; }
+  h2 { font-size: 1.2rem; margin-bottom: 10px; color: var(--accent-dark); }
+  h3 { font-size: 1rem; margin-bottom: 6px; }
+  p.dim, .dim { color: var(--text-dim); font-size: 0.92rem; }
+  a { color: var(--accent); font-weight: 600; }
+  .grid { display: grid; gap: 12px; }
+  .grid2 { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+  .grid3 { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+  .stat-row { display: flex; gap: 10px; flex-wrap: wrap; margin: 10px 0; }
+  .stat {
+    flex: 1; min-width: 120px; background: var(--bg-soft);
+    border-radius: 10px; padding: 10px 12px; text-align: center;
+  }
+  .stat .val { font-size: 1.35rem; font-weight: 800; color: var(--accent-dark); }
+  .stat .lbl { font-size: 0.78rem; color: var(--text-dim); }
+  .bar { height: 10px; background: var(--bg-soft); border-radius: 6px; overflow: hidden; margin-top: 6px; }
+  .bar > div { height: 100%; background: var(--accent); border-radius: 6px; transition: width 0.4s; }
+  .habit {
+    display: flex; align-items: center; gap: 12px;
+    background: var(--bg-soft); border: 1px solid var(--border);
+    border-radius: 12px; padding: 12px; margin-bottom: 10px;
+    transition: transform 0.15s;
+  }
+  .habit.done { background: var(--accent-soft); border-color: var(--accent); }
+  .habit .ic { font-size: 1.6rem; }
+  .habit .info { flex: 1; }
+  .habit .name { font-weight: 700; }
+  .habit .pts { font-size: 0.8rem; color: var(--accent-dark); font-weight: 700; white-space: nowrap; }
+  button.primary, .habit .do {
+    background: var(--accent); color: #fff; border: none;
+    border-radius: 10px; padding: 9px 16px; font-weight: 700;
+    font-size: 0.92rem; cursor: pointer; transition: transform 0.12s, opacity 0.2s;
+  }
+  button.primary:hover, .habit .do:hover { transform: translateY(-1px); }
+  .habit .do:disabled { opacity: 0.5; cursor: default; transform: none; }
+  .badge {
+    display: inline-block; background: var(--accent-soft); color: var(--accent-dark);
+    border-radius: 999px; padding: 3px 10px; font-size: 0.78rem; font-weight: 700; margin: 3px 4px 3px 0;
+  }
+  .btnrow { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0; }
+  .gamebtn {
+    background: var(--bg-card); border: 2px solid var(--accent);
+    color: var(--accent-dark); border-radius: 12px; padding: 14px;
+    font-size: 0.98rem; font-weight: 700; cursor: pointer; text-align: left;
+    transition: transform 0.15s, background 0.2s; width: 100%;
+  }
+  .gamebtn:hover { transform: translateY(-2px); background: var(--accent-soft); }
+  .gamebtn .em { font-size: 1.5rem; display: block; margin-bottom: 4px; }
+  .quiz-opt {
+    display: block; width: 100%; text-align: left;
+    background: var(--bg-soft); border: 2px solid var(--border); color: var(--text);
+    border-radius: 10px; padding: 11px 13px; margin: 8px 0; cursor: pointer;
+    font-size: 0.95rem; transition: border-color 0.15s, background 0.15s;
+  }
+  .quiz-opt:hover { border-color: var(--accent); }
+  .quiz-opt.correct { border-color: var(--accent); background: var(--accent-soft); font-weight: 700; }
+  .quiz-opt.wrong { border-color: var(--danger); opacity: 0.8; }
+  .quiz-opt:disabled { cursor: default; }
+  .factbox {
+    background: var(--accent-soft); border-left: 4px solid var(--accent);
+    border-radius: 8px; padding: 10px 12px; margin-top: 10px; font-size: 0.92rem;
+  }
+  .plate-wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; max-width: 420px; margin: 12px auto; }
+  .plate-zone {
+    border: 3px dashed var(--border); border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+    min-height: 80px; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    font-size: 0.8rem; color: var(--text-dim); padding: 6px; text-align: center; background: var(--bg-soft);
+    transition: background 0.2s;
+  }
+  .plate-zone.ok { border-color: var(--accent); background: var(--accent-soft); color: var(--accent-dark); font-weight: 700; }
+  .plate-zone.full-half { border-radius: 50% 50% 0 0 / 100% 100% 0 0; }
+  .plate-zone .ze { font-size: 1.5rem; }
+  .memgrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; max-width: 440px; margin: 12px auto; }
+  .memcard {
+    aspect-ratio: 3/4; border-radius: 10px; border: 2px solid var(--border);
+    background: var(--bg-soft); font-size: 1.7rem; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: transform 0.2s; user-select: none;
+  }
+  .memcard.flip { background: var(--bg-card); transform: rotateY(0); }
+  .memcard.matched { border-color: var(--accent); background: var(--accent-soft); opacity: 0.7; cursor: default; }
+  .memcard span { visibility: hidden; }
+  .memcard.flip span, .memcard.matched span { visibility: visible; }
+  .meal { border-bottom: 1px dashed var(--border); padding: 10px 0; }
+  .meal:last-child { border-bottom: none; }
+  .meal .mt { font-weight: 700; color: var(--accent-dark); }
+  .trivia { margin-bottom: 14px; }
+  .trivia .tt { font-weight: 700; }
+  .searchbox {
+    width: 100%; padding: 11px 14px; border-radius: 10px;
+    border: 2px solid var(--border); background: var(--bg-card); color: var(--text);
+    font-size: 1rem; margin-bottom: 12px;
+  }
+  .searchbox:focus { outline: none; border-color: var(--accent); }
+  .community {
+    display: flex; gap: 10px; align-items: flex-start;
+    border: 1px solid var(--border); border-radius: 12px;
+    background: var(--bg-soft); padding: 12px; margin-bottom: 10px;
+  }
+  .community .em { font-size: 1.5rem; }
+  .community .name { font-weight: 700; }
+  .tag { display: inline-block; background: var(--bg-card); border: 1px solid var(--border); border-radius: 999px; padding: 1px 9px; font-size: 0.75rem; margin: 3px 3px 0 0; color: var(--text-dim); }
+  .srclist li { margin: 8px 0; }
+  .srclist { padding-left: 20px; }
+  .note {
+    background: var(--bg-soft); border-left: 4px solid var(--warn);
+    border-radius: 8px; padding: 10px 12px; font-size: 0.88rem; margin: 10px 0;
+  }
+  footer {
+    max-width: 1100px; margin: 0 auto; padding: 18px 14px 30px;
+    border-top: 1px solid var(--border); color: var(--text-dim); font-size: 0.85rem;
+    text-align: center;
+  }
+  .toast {
+    position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
+    background: var(--accent-dark); color: #fff; padding: 10px 18px;
+    border-radius: 999px; font-weight: 700; font-size: 0.9rem;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.3); z-index: 100;
+    opacity: 0; pointer-events: none; transition: opacity 0.3s, transform 0.3s;
+    max-width: 92vw; text-align: center;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(-6px); }
+  .levelup { text-align: center; padding: 8px; }
+  .levelup .big { font-size: 2.2rem; }
+  @media (max-width: 560px) {
+    html { font-size: 15px; }
+    .plate-wrap { grid-template-columns: 1fr 1fr; }
+    .memgrid { grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .topbar { padding: 8px 10px; }
+    .card { padding: 13px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="topbar">
+    <div class="logo"><span class="leaf">🌿</span> Zdrowa Przygoda</div>
+    <div class="spacer"></div>
+    <button class="iconbtn" id="btnMusic" title="Muzyka w tle: wł./wył." aria-label="Muzyka w tle">🎵 Muzyka</button>
+    <button class="iconbtn" id="btnSfx" title="Efekty dźwiękowe: wł./wył." aria-label="Efekty dźwiękowe">🔔 Dźwięki</button>
+    <button class="iconbtn" id="btnTheme" title="Tryb ciemny/jasny" aria-label="Zmień motyw">🌙 Motyw</button>
+  </div>
+  <nav class="tabs" role="tablist">
+    <button class="tab active" data-panel="start">🏠 Start</button>
+    <button class="tab" data-panel="habits">✅ Nawyki dnia</button>
+    <button class="tab" data-panel="games">🎮 Mini-gry</button>
+    <button class="tab" data-panel="menus">🥗 Jadłospisy</button>
+    <button class="tab" data-panel="trivia">💡 Ciekawostki</button>
+    <button class="tab" data-panel="communities">👥 Grupy i fora</button>
+    <button class="tab" data-panel="sources">📚 Wiedza i źródła</button>
+    <button class="tab" data-panel="author">👤 O autorze</button>
+  </nav>
+</header>
+
+<main>
+  <!-- START -->
+  <section class="panel active" id="panel-start">
+    <div class="card">
+      <h1>🌿 Witaj w Zdrowej Przygodzie!</h1>
+      <p>Interaktywna gra, która łączy <strong>rozrywkę</strong> z <strong>wiedzą</strong> o zdrowym stylu życia: aktywności fizycznej i umysłowej, zdrowych nawykach, diecie i profilaktyce. Treści oparto na oficjalnych materiałach Światowej Organizacji Zdrowia (WHO), Ministerstwa Zdrowia oraz Narodowego Centrum Edukacji Żywieniowej.</p>
+      <div class="note">Gra ma charakter edukacyjny i nie zastępuje porady lekarskiej. W kwestiach zdrowotnych konsultuj się z lekarzem lub dietetykiem.</div>
+      <div class="btnrow">
+        <button class="primary" id="btnStartHabits">Zacznij dzień od nawyków ✅</button>
+        <button class="primary" id="btnStartQuiz" style="background:var(--bg-soft);color:var(--accent-dark);border:2px solid var(--accent)">Zagraj w quiz 🧠</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Twój bohater</h2>
+      <p class="dim">Punkty zdobywasz za wykonywanie zdrowych nawyków i mini-gry. Zbieraj odznaki i podnoś poziom!</p>
+      <div class="stat-row">
+        <div class="stat"><div class="val" id="statLevel">1</div><div class="lbl">Poziom</div></div>
+        <div class="stat"><div class="val" id="statXp">0</div><div class="lbl">Punkty (XP)</div></div>
+        <div class="stat"><div class="val" id="statStreak">0</div><div class="lbl">Dni z rzędu 🔥</div></div>
+      </div>
+      <div class="bar"><div id="xpBar" style="width:0%"></div></div>
+      <p class="dim" id="xpInfo" style="margin-top:6px">Do kolejnego poziomu: 100 XP</p>
+      <h3 style="margin-top:14px">Odznaki</h3>
+      <div id="badgeList"></div>
+    </div>
+    <div class="grid grid2">
+      <div class="card"><h2>🏃 Dlaczego ruch?</h2><p class="dim">WHO zaleca dorosłym 150-300 minut umiarkowanej aktywności aerobowej tygodniowo. Każdy ruch się liczy: spacery, rower, taniec, prace domowe. <a href="https://www.who.int/europe/publications/i/item/9789240014886" target="_blank" rel="noopener">Wytyczne WHO</a></p></div>
+      <div class="card"><h2>🥦 Talerz zdrowia</h2><p class="dim">Połowa talerza to warzywa i owoce, jedna czwarta to produkty zbożowe pełnoziarniste, a jedna czwarta to źródła białka. <a href="https://ncez.pzh.gov.pl/abc-zywienia/talerz-zdrowego-zywienia/" target="_blank" rel="noopener">Talerz Zdrowego Żywienia (NCEŻ)</a></p></div>
+    </div>
+  </section>
+
+  <!-- NAWYKI -->
+  <section class="panel" id="panel-habits">
+    <div class="card">
+      <h2>✅ Nawyki dnia</h2>
+      <p class="dim">Odhaczaj codzienne nawyki. Lista resetuje się każdego dnia, a twoja passa rośnie, gdy nie przerywasz serii.</p>
+      <div id="habitList"></div>
+      <div class="note" id="habitSummary"></div>
+    </div>
+  </section>
+
+  <!-- GRY -->
+  <section class="panel" id="panel-games">
+    <div class="card">
+      <h2>🎮 Mini-gry</h2>
+      <p class="dim">Wybierz grę: quiz wiedzy, budowanie Talerza Zdrowego Żywienia albo trening pamięci.</p>
+      <div class="grid grid3" id="gameMenu">
+        <button class="gamebtn" id="btnQuiz"><span class="em">🧠</span>Quiz zdrowotny</button>
+        <button class="gamebtn" id="btnPlate"><span class="em">🥗</span>Zbuduj Talerz</button>
+        <button class="gamebtn" id="btnMemory"><span class="em">🃏</span>Trening pamięci</button>
+      </div>
+      <div id="gameArea" style="margin-top:16px"></div>
+    </div>
+  </section>
+
+  <!-- JADŁOSPISY -->
+  <section class="panel" id="panel-menus">
+    <div class="card">
+      <h2>🥗 Przykładowe jadłospisy</h2>
+      <p class="dim">Trzy przykładowe, zbilansowane dni według idei Talerza Zdrowego Żywienia. To przykłady edukacyjne, nie plan dietetyczny dla konkretnej osoby. Pełne zalecenia i darmowe e-booki znajdziesz u źródła.</p>
+      <p style="margin:8px 0"><a href="https://ncez.pzh.gov.pl/abc-zywienia/talerz-zdrowego-zywienia/" target="_blank" rel="noopener">👉 Talerz Zdrowego Żywienia (NCEŻ)</a> &nbsp;|&nbsp; <a href="https://ncez.pzh.gov.pl/" target="_blank" rel="noopener">👉 Centrum Dietetyczne Online (bezpłatne porady)</a></p>
+      <div class="btnrow">
+        <button class="primary daybtn" data-day="0" style="background:var(--bg-soft);color:var(--accent-dark)">Dzień 1: klasyczny</button>
+        <button class="primary daybtn" data-day="1" style="background:var(--bg-soft);color:var(--accent-dark)">Dzień 2: wege</button>
+        <button class="primary daybtn" data-day="2" style="background:var(--bg-soft);color:var(--accent-dark)">Dzień 3: szybki i prosty</button>
+      </div>
+      <div id="menuBox"></div>
+      <div class="note">Woda: wypijaj regularnie w ciągu dnia (u dorosłych zwykle ok. 2 litrów płynów dziennie, głównie wody; potrzeby zależą od masy ciała, pogody i aktywności). Źródło: <a href="https://ncez.pzh.gov.pl/" target="_blank" rel="noopener">NCEŻ PZH-PIB</a>.</div>
+    </div>
+  </section>
+
+  <!-- CIEKAWOSTKI -->
+  <section class="panel" id="panel-trivia">
+    <div class="card">
+      <h2>💡 Ciekawostki zdrowotne</h2>
+      <p class="dim">Każda ciekawostka ma odnośnik do oficjalnego materiału źródłowego.</p>
+      <div id="triviaList"></div>
+    </div>
+  </section>
+
+  <!-- GRUPY I FORA -->
+  <section class="panel" id="panel-communities">
+    <div class="card">
+      <h2>👥 Grupy, fora i społeczności</h2>
+      <p class="dim">Wyszukaj społeczność o tematyce zdrowego stylu życia. Wybieraj miejsca moderowane i oparte na sprawdzanej wiedzy.</p>
+      <input type="search" class="searchbox" id="commSearch" placeholder="🔎 Szukaj: dieta, bieganie, wsparcie, senior..." aria-label="Szukaj grup i forów" />
+      <div id="commList"></div>
+      <div class="note">⚠️ Informacje z forów internetowych nie są poradą medyczną. W sprawach zdrowia kieruj się materiałami instytucji (zakładka „Wiedza i źródła”) i konsultacją ze specjalistą.</div>
+    </div>
+  </section>
+
+  <!-- ŹRÓDŁA -->
+  <section class="panel" id="panel-sources">
+    <div class="card">
+      <h2>📚 Oficjalne materiały dydaktyczne</h2>
+      <p class="dim">Darmowe publikacje instytucji i towarzystw naukowych. Wszystkie linki prowadzą do oficjalnych stron.</p>
+      <ul class="srclist" id="sourceList"></ul>
+    </div>
+    <div class="card">
+      <h2>🏛️ Instytucje</h2>
+      <ul class="srclist" id="instList"></ul>
+    </div>
+  </section>
+
+  <!-- AUTOR -->
+  <section class="panel" id="panel-author">
+    <div class="card">
+      <h2>👤 O autorze</h2>
+      <p><strong>Damian Kita</strong></p>
+      <p style="margin:10px 0">Wszystkie moje projekty, linki i miejsca w sieci znajdziesz tutaj:</p>
+      <p style="margin:10px 0"><a href="https://linktr.ee/kitadamian" target="_blank" rel="noopener">🌳 linktr.ee/kitadamian</a></p>
+      <p class="dim">Gra „Zdrowa Przygoda" została stworzona w celach edukacyjnych i rozrywkowych. Treści oparto na publicznie dostępnych, oficjalnych materiałach wymienionych w zakładce „Wiedza i źródła".</p>
+    </div>
+    <div class="card">
+      <h2>⚙️ Postęp gry</h2>
+      <p class="dim">Postęp zapisuje się lokalnie w twojej przeglądarce (localStorage). Nic nie jest wysyłane do internetu.</p>
+      <div class="btnrow">
+        <button class="primary" id="btnReset" style="background:var(--danger)">🗑️ Wyczyść postęp i zacznij od nowa</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<footer>
+  🌿 Zdrowa Przygoda &nbsp;·&nbsp; Autor: <a href="https://linktr.ee/kitadamian" target="_blank" rel="noopener"><strong>Damian Kita</strong></a> &nbsp;·&nbsp; Treści edukacyjne na bazie WHO, Ministerstwa Zdrowia i NCEŻ PZH-PIB &nbsp;·&nbsp; Gra nie zastępuje porady lekarskiej.
+</footer>
+
+<script>
+"use strict";
+
+/* ================= DANE EDUKACYJNE (oparte na oficjalnych źródłach) ================= */
+
+const QUIZ = [
+  {
+    q: "Ile minut umiarkowanej aktywności aerobowej tygodniowo zaleca WHO dorosłym?",
+    opts: ["30 minut", "75 minut", "150-300 minut", "600 minut"],
+    a: 2,
+    fact: "WHO zaleca dorosłym 150-300 minut umiarkowanej lub 75-150 minut intensywnej aktywności aerobowej tygodniowo, a każda aktywność jest lepsza niż żadna.",
+    src: { label: "Wytyczne WHO (At a glance)", url: "https://www.who.int/europe/publications/i/item/9789240014886" }
+  },
+  {
+    q: "Jaką część Talerza Zdrowego Żywienia powinny zajmować warzywa i owoce?",
+    opts: ["Jedną czwartą", "Połowę", "Trzy czwarte", "Całość"],
+    a: 1,
+    fact: "Połowa talerza to kolorowe warzywa i owoce (najlepiej z przewagą warzyw), jedna czwarta to produkty zbożowe pełnoziarniste, a jedna czwarta źródła białka.",
+    src: { label: "Talerz Zdrowego Żywienia, NCEŻ", url: "https://ncez.pzh.gov.pl/abc-zywienia/talerz-zdrowego-zywienia/" }
+  },
+  {
+    q: "Ile razy w tygodniu warto wykonywać ćwiczenia wzmacniające mięśnie?",
+    opts: ["Nigdy, wystarczy cardio", "Raz w miesiącu", "Co najmniej 2 razy w tygodniu", "Tylko latem"],
+    a: 2,
+    fact: "Wytyczne WHO zalecają ćwiczenia wzmacniające mięśnie co najmniej 2 dni w tygodniu, także u osób starszych (plus ćwiczenia równowagi).",
+    src: { label: "Ministerstwo Zdrowia - aktywność fizyczna", url: "https://www.gov.pl/web/zdrowie/aktywnosc-fizyczna-i-sport" }
+  },
+  {
+    q: "Ile minut ruchu dziennie zaleca WHO dzieciom i młodzieży?",
+    opts: ["Średnio 60 minut", "10 minut", "30 minut raz w tygodniu", "Nie zaleca się ruchu dzieciom"],
+    a: 0,
+    fact: "Dzieci i młodzież powinny mieć średnio 60 minut dziennie aktywności o umiarkowanej lub dużej intensywności.",
+    src: { label: "NCEŻ - zalecenia WHO", url: "https://ncez.pzh.gov.pl/ruch_i_zywienie/nowe-zalecenia-who-dotyczace-aktywnosci-fizycznej/" }
+  },
+  {
+    q: "Siedzący tryb życia jest (wg WHO) jedną z głównych przyczyn zgonów na świecie. Którą?",
+    opts: ["Pierwszą", "Drugą", "Czwartą", "Nie wpływa na śmiertelność"],
+    a: 2,
+    fact: "Według materiałów Ministerstwa Zdrowia siedzący tryb życia jest czwartą przyczyną zgonów na świecie. Każda ilość ruchu jest lepsza niż siedzenie.",
+    src: { label: "Ministerstwo Zdrowia - materiały o aktywności", url: "https://www.gov.pl/web/zdrowie/aktywnosc-fizyczna-i-sport" }
+  },
+  {
+    q: "Czym najlepiej gasić pragnienie w ciągu dnia?",
+    opts: ["Słodzonymi napojami gazowanymi", "Wodą", "Napoje energetyczne", "Sokami z dodatkiem cukru"],
+    a: 1,
+    fact: "Najlepszym wyborem jest woda. Słodzone napoje dostarczają zbędnych kalorii i cukru; woda wspiera koncentrację i pamięć.",
+    src: { label: "NCEŻ PZH-PIB", url: "https://ncez.pzh.gov.pl/" }
+  },
+  {
+    q: "Co najmniej ile% dorosłych na świecie nie osiąga zalecanego poziomu aktywności fizycznej (WHO)?",
+    opts: ["Około 5%", "Około 31%", "Około 60%", "Wszyscy osiągają"],
+    a: 1,
+    fact: "Według WHO około 31% dorosłych i aż 86% nastolatków nie osiąga zalecanych poziomów aktywności fizycznej.",
+    src: { label: "WHO - Physical activity (fact sheet)", url: "https://www.who.int/news-room/fact-sheets/detail/physical-activity" }
+  },
+  {
+    q: "Produkty zbożowe w zdrowym talerzu najlepiej wybierać...",
+    opts: ["Białe, drobno zmielone", "Pełnoziarniste", "Tylko w formie słodkich wypieków", "W ogóle unikać zbóż"],
+    a: 1,
+    fact: "Produkty pełnoziarniste dostarczają więcej błonnika, który wspiera trawienie i stabilny poziom cukru we krwi.",
+    src: { label: "Talerz Zdrowego Żywienia, NCEŻ", url: "https://ncez.pzh.gov.pl/abc-zywienia/talerz-zdrowego-zywienia/" }
+  },
+  {
+    q: "Regularna aktywność fizyczna pomaga m.in. w...",
+    opts: ["Tylko w schudnięciu", "Profilaktyce chorób serca, cukrzycy i depresji", "Wzroście wzrostu u dorosłych", "Nic nie daje"],
+    a: 1,
+    fact: "WHO wskazuje, że aktywność fizyczna zapobiega chorobom przewlekłym, redukuje objawy depresji i lęku oraz wspiera zdrowie mózgu.",
+    src: { label: "WHO - Physical activity", url: "https://www.who.int/news-room/fact-sheets/detail/physical-activity" }
+  },
+  {
+    q: "Ile owoców i warzyw najlepiej jeść w ciągu dnia?",
+    opts: ["Tylko jeden owoc", "Warzywa i owoce w każdym posiłku, jak najwięcej kolorów", "Warzywa tylko w weekend", "Owoce zamiast wszystkich posiłków"],
+    a: 1,
+    fact: "Zaleca się, by warzywa i owoce pojawiały się w większości posiłków, najlepiej różnorodne kolorystycznie (z przewagą warzyw).",
+    src: { label: "NCEŻ", url: "https://ncez.pzh.gov.pl/abc-zywienia/talerz-zdrowego-zywienia/" }
+  },
+  {
+    q: "Co jest lepsze dla zdrowia niż intensywny, ale krótki trening raz w miesiącu?",
+    opts: ["Nic", "Regularna, umiarkowana aktywność przez cały tydzień", "Całkowity odpoczynek", "Tylko suplementy"],
+    a: 1,
+    fact: "Regularność ma kluczowe znaczenie: korzyści zdrowotne rosną wraz z częstotliwością i czasem trwania aktywności.",
+    src: { label: "Ministerstwo Zdrowia", url: "https://www.gov.pl/web/zdrowie/aktywnosc-fizyczna-i-sport" }
+  },
+  {
+    q: "Normy żywienia dla populacji Polski opracowują eksperci m.in....",
+    opts: ["NIZP PZH-PIB we współpracy z EFSA", "Portali społecznościowych", "Producenci słodyczy", "Nie istnieją takie normy"],
+    a: 0,
+    fact: "Normy żywienia dla populacji Polski (aktualizacja 2024) opracowano w Narodowym Instytucie Zdrowia Publicznego PZH-PIB, z uwzględnieniem zaleceń m.in. EFSA.",
+    src: { label: "NCEŻ - Normy żywienia 2024", url: "https://ncez.pzh.gov.pl/abc-zywienia/zasady-zdrowego-zywienia/normy-zywieniowe-2024/" }
+  }
+];
+
+const CIEKAWOSTKI = [
+  { t: "Ruch to lekarstwo na mózg", x: "WHO podaje, że aktywność fizyczna poprawia zdrowie mózgu: wspomaga myślenie, uczenie się i ogólne samopoczucie, a także zmniejsza objawy depresji i lęku.", s: { label: "WHO - Physical activity", url: "https://www.who.int/news-room/fact-sheets/detail/physical-activity" } },
+  { t: "31% dorosłych ruchu za mało", x: "Prawie co trzeci dorosły na świecie nie osiąga zalecanej aktywności fizycznej, a wśród nastolatków to aż 86%.", s: { label: "WHO - Physical activity", url: "https://www.who.int/news-room/fact-sheets/detail/physical-activity" } },
+  { t: "Każdy ruch się liczy", x: "Nie musisz chodzić na siłownię: spacery, prace w ogrodzie, jazda rowerem do pracy czy taniec też wliczają się do aktywności. Aktywność może być częścią pracy, transportu i czasu wolnego.", s: { label: "WHO - wytyczne", url: "https://www.who.int/europe/publications/i/item/9789240014886" } },
+  { t: "Siedzenie to nowy „palenie"", x: "Siedzący tryb życia zwiększa ryzyko chorób serca, nowotworów i cukrzycy typu 2. Ograniczaj czas siedzenia i rób przerwy na ruch.", s: { label: "WHO - wytyczne", url: "https://www.who.int/europe/publications/i/item/9789240014886" } },
+  { t: "Połowa talerza to warzywa i owoce", x: "Talerz Zdrowego Żywienia pozwala komponować posiłki bez liczenia kalorii: 1/2 to warzywa i owoce, 1/4 pełnoziarniste zboża, 1/4 białko.", s: { label: "NCEŻ - Talerz", url: "https://ncez.pzh.gov.pl/abc-zywienia/talerz-zdrowego-zywienia/" } },
+  { t: "Seniorze, ćwicz równowagę", x: "Osoby 65+ powinny dodatkowo ćwiczyć równowagę i koordynację, aby zapobiegać upadkom, oraz wzmacniać mięśnie.", s: { label: "WHO - wytyczne", url: "https://www.who.int/europe/publications/i/item/9789240014886" } },
+  { t: "Darmowy dietetyk online", x: "Centrum Dietetyczne Online (NCEŻ) oferuje bezpłatne konsultacje dietetyczne i psychodietetyczne online, bez skierowania, dla osób pełnoletnich.", s: { label: "NCEŻ", url: "https://ncez.pzh.gov.pl/" } },
+  { t: "Kobiety w ciąży też powinny się ruszać", x: "Bez przeciwwskazań lekarskich kobiety w ciąży i po porodzie powinny wykonywać co najmniej 150 minut umiarkowanej aktywności aerobowej tygodniowo.", s: { label: "NCEŻ - zalecenia WHO", url: "https://ncez.pzh.gov.pl/ruch_i_zywienie/nowe-zalecenia-who-dotyczace-aktywnosci-fizycznej/" } },
+  { t: "Błonnik pełnoziarnisty", x: "Zamiana białego pieczywa i makaronu na pełnoziarniste zwiększa podaż błonnika, który wspiera trawienie i stabilny poziom cukru we krwi.", s: { label: "NCEŻ", url: "https://ncez.pzh.gov.pl/" } },
+  { t: "Sport w młodości = zdrowe nawyki", x: "Uprawianie sportu w młodości buduje pozytywne nawyki sprzyjające zdrowemu stylowi życia w późniejszych latach, wspiera też rozwój fizyczny, psychiczny i społeczny.", s: { label: "Ministerstwo Zdrowia", url: "https://www.gov.pl/web/zdrowie/aktywnosc-fizyczna-i-sport" } }
+];
+
+const MENUS = [
+  {
+    title: "Dzień 1: klasyczny",
+    meals: [
+      ["Śniadanie", "Owsianka na mleku lub napoju roślinnym z borówkami, orzechami włoskimi i łyżeczką nasion chia"],
+      ["II śniadanie", "Kanapka z pełnoziarnistego chleba z pastą jajeczną, pomidorem i szczypiorkiem"],
+      ["Obiad", "Pieczony łosoś z kaszą gryczaną, brokułami i surówką z marchewki z jabłkiem"],
+      ["Podwieczorek", "Naturalny jogurt z bananem i garścią płatków owsianych"],
+      ["Kolacja", "Sałatka z ciecierzycy, rukoli, papryki i oliwy z oliwek, kromka pełnoziarnistego pieczywa"]
+    ]
+  },
+  {
+    title: "Dzień 2: wege",
+    meals: [
+      ["Śniadanie", "Jogurt naturalny z granolą domowej roboty, malinami i migdałami"],
+      ["II śniadanie", "Smoothie ze szpinaku, kiwi, banana i wody (bez dodanego cukru)"],
+      ["Obiad", "Curry z ciecierzycy i batatów z brązowym ryżem i sałatką z ogórka"],
+      ["Podwieczorek", "Hummus ze słupkami marchewki, selera i papryki"],
+      ["Kolacja", "Tosty pełnoziarniste z twarożkiem, rzodkiewką i kiełkami"]
+    ]
+  },
+  {
+    title: "Dzień 3: szybki i prosty",
+    meals: [
+      ["Śniadanie", "Kanapki z chleba żytniego z serem, ogórkiem i pomidorem + szklanka wody"],
+      ["II śniadanie", "Garść orzechów i jabłko"],
+      ["Obiad", "Makaron pełnoziarnisty z sosem pomidorowym, tuńczykiem lub strączkami i bazylią"],
+      ["Podwieczorek", "Kefir lub maślanka + gruszka"],
+      ["Kolacja", "Zupa krem z dyni z pestkami dyni, kromka pieczywa pełnoziarnistego"]
+    ]
+  }
+];
+
+const COMMUNITIES = [
+  { name: "Forum JestemFit.pl", em: "💬", desc: "Duże polskie forum o diecie, treningach, motywacji i przepisach; grupy wsparcia w odchudzaniu.", url: "https://forum.jestemfit.pl/", tags: ["forum", "dieta", "trening", "motywacja", "odchudzanie"] },
+  { name: "Grupy Wsparcia Dieta.pl", em: "🤝", desc: "Forum z grupami wsparcia: sukcesy w odchudzaniu, BMI, wsparcie przy dużej nadwadze.", url: "https://dieta.pl/grupy_wsparcia_xxl/forum.php", tags: ["forum", "grupy wsparcia", "dieta", "odchudzanie"] },
+  { name: "Forum Styl życia - KCP.PL", em: "🩺", desc: "Forum medyczne dla pacjentów i lekarzy; dział o stylu życia, nałogach i zdrowych nawykach.", url: "https://kcp.pl/forum/styl-zycia/", tags: ["forum", "medyczne", "styl życia", "nałogi"] },
+  { name: "Forum Dietetyk - Parenting.pl", em: "👩‍⚕️", desc: "Forum z ekspertem dietetykiem: pytania o żywienie dzieci i dorosłych.", url: "https://forum.parenting.pl/forum/178-dietetyk/", tags: ["forum", "dietetyk", "rodzina", "dzieci"] },
+  { name: "Czat Zdrowie - CZATeria Interia", em: "🗨️", desc: "Czat towarzyski dla pasjonatów zdrowego trybu życia: odżywianie, higiena, rozmowy online.", url: "https://czateria.interia.pl/emb-chat,room,516,Zdrowie", tags: ["czat", "społeczność", "rozmowy"] },
+  { name: "Klub Dietetyków - Dietetycy.org.pl", em: "🎓", desc: "Portal i społeczność profesjonalnych dietetyków: artykuły, podcast, dyskusje eksperckie.", url: "https://dietetycy.org.pl/", tags: ["portal", "eksperci", "dietetyka", "podcast"] },
+  { name: "Centrum Dietetyczne Online (NCEŻ)", em: "🧑‍⚕️", desc: "Bezpłatna państwowa poradnia online: konsultacje dietetyczne i psychodietetyczne bez skierowania.", url: "https://ncez.pzh.gov.pl/", tags: ["oficjalne", "bezpłatne", "porady", "dietetyka"] }
+];
+
+const SOURCES = [
+  ["Talerz Zdrowego Żywienia - aktualne zalecenia (NCEŻ PZH-PIB)", "https://ncez.pzh.gov.pl/abc-zywienia/talerz-zdrowego-zywienia/"],
+  ["Normy żywienia dla populacji Polski 2024 (NCEŻ)", "https://ncez.pzh.gov.pl/abc-zywienia/zasady-zdrowego-zywienia/normy-zywieniowe-2024/"],
+  ["Baza bezpłatnych materiałów i e-booków NCEŻ (Narodowe Centrum Edukacji Żywieniowej)", "https://ncez.pzh.gov.pl/"],
+  ["Zalecenia WHO dot. aktywności fizycznej (omówienie, NCEŻ)", "https://ncez.pzh.gov.pl/ruch_i_zywienie/nowe-zalecenia-who-dotyczace-aktywnosci-fizycznej/"],
+  ["WHO: Guidelines on physical activity and sedentary behaviour (pełny dokument, wersja polska dostępna)", "https://www.who.int/europe/publications/i/item/9789240014886"],
+  ["WHO: Physical activity - fact sheet", "https://www.who.int/news-room/fact-sheets/detail/physical-activity"],
+  ["Ministerstwo Zdrowia: Aktywność fizyczna i sport", "https://www.gov.pl/web/zdrowie/aktywnosc-fizyczna-i-sport"],
+  ["Portal pacjenta: materiały edukacyjne o zdrowiu (gov.pl)", "https://pacjent.gov.pl/"]
+];
+
+const INSTITUTIONS = [
+  ["Narodowe Centrum Edukacji Żywieniowej (NIZP PZH-PIB / Ministerstwo Zdrowia)", "https://ncez.pzh.gov.pl/"],
+  ["Ministerstwo Zdrowia - gov.pl", "https://www.gov.pl/web/zdrowie"],
+  ["Narodowy Instytut Zdrowia Publicznego PZH - PIB", "https://www.pzh.gov.pl/"],
+  ["Światowa Organizacja Zdrowia (WHO)", "https://www.who.int/"],
+  ["WHO Europe", "https://www.who.int/europe"],
+  ["Narodowy Fundusz Zdrowia (NFZ)", "https://www.nfz.gov.pl/"]
+];
+
+const HABITS_DEF = [
+  { id: "water", em: "💧", name: "Woda zamiast słodzonych napojów", pts: 15, info: "Nawodnienie wspiera pamięć i koncentrację." },
+  { id: "move", em: "🏃", name: "30 minut ruchu (spacer, rower, trening)", pts: 20, info: "Ruch liczy się w całości dnia; cel tygodniowy to 150-300 minut." },
+  { id: "veg", em: "🥦", name: "Warzywa lub owoce w każdym posiłku", pts: 15, info: "Połowa talerza to warzywa i owoce, z przewagą warzyw." },
+  { id: "sleep", em: "😴", name: "Wyspany wieczór (stała pora snu)", pts: 15, info: "Regeneracja to fundament zdrowia i odporności." },
+  { id: "mind", em: "🧘", name: "5 minut relaksu, oddechu lub gry umysłowej", pts: 10, info: "Zdrowie psychiczne to część zdrowia." },
+  { id: "grain", em: "🌾", name: "Produkt pełnoziarnisty zamiast białego", pts: 10, info: "Więcej błonnika, lepsze trawienie." },
+  { id: "posture", em: "🪑", name: "Przerwy od siedzenia co godzinę", pts: 10, info: "Ograniczanie siedzenia zmniejsza ryzyko chorób przewlekłych." }
+];
+
+const BADGES = [
+  { id: "first", em: "🌱", name: "Pierwszy krok", cond: s => s.xp >= 10, desc: "Zdobądź pierwsze punkty" },
+  { id: "quiz5", em: "🧠", name: "Znawca", cond: s => s.quizCorrect >= 5, desc: "5 poprawnych odpowiedzi w quizie" },
+  { id: "perfect", em: "🏆", name: "Perfekcyjny dzień", cond: s => s.perfectDays >= 1, desc: "Odhacz wszystkie nawyki jednego dnia" },
+  { id: "plate", em: "🥗", name: "Szef kuchni", cond: s => s.plateWins >= 1, desc: "Zbuduj poprawny Talerz Żywienia" },
+  { id: "memory", em: "🃏", name: "Sokole oko", cond: s => s.memoryWins >= 1, desc: "Wygraj grę pamięciową" },
+  { id: "streak3", em: "🔥", name: "Trzy dni z rzędu", cond: s => s.streak >= 3, desc: "Trzy dni aktywności bez przerwy" },
+  { id: "lvl5", em: "⭐", name: "Zdrowy profesjonalista", cond: s => s.level >= 5, desc: "Osiągnij 5 poziom" }
+];
+
+/* ================= STAN GRY ================= */
+
+const XP_PER_LEVEL = 100;
+const STORE_KEY = "zdrowa-przygoda-v1";
+
+function todayKey() { const d = new Date(); return d.toISOString().slice(0, 10); }
+
+function defaultState() {
+  return {
+    xp: 0, level: 1, streak: 1, lastDay: null,
+    habitsDone: {}, habitDay: null,
+    quizCorrect: 0, perfectDays: 0, plateWins: 0, memoryWins: 0,
+    badges: [], sfxOn: true, musicOn: false, theme: null
+  };
+}
+
+let state = loadState();
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORE_KEY);
+    if (raw) { const s = Object.assign(defaultState(), JSON.parse(raw)); return s; }
+  } catch (e) { /* brak localStorage - gramy bez zapisu */ }
+  return defaultState();
+}
+function saveState() {
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {}
+}
+
+function newXp(n) {
+  state.xp += n;
+  while (state.xp >= state.level * XP_PER_LEVEL) {
+    state.level++;
+    showToast("🎉 Awans! Poziom " + state.level + "!");
+    sfx("levelup");
+  }
+  checkBadges();
+  saveState();
+  renderStats();
+}
+
+function checkBadges() {
+  BADGES.forEach(b => {
+    if (!state.badges.includes(b.id) && b.cond(state)) {
+      state.badges.push(b.id);
+      showToast(b.em + " Nowa odznaka: " + b.name + "!");
+    }
+  });
+}
+
+/* ================= DŹWIĘK (WebAudio, bez plików zewnętrznych) ================= */
+
+let audioCtx = null;
+let musicNodes = null;
+let musicTimer = null;
+
+function ensureAudio() {
+  if (!audioCtx) {
+    try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return null; }
+  }
+  if (audioCtx.state === "suspended") audioCtx.resume();
+  return audioCtx;
+}
+
+function sfx(type) {
+  if (!state.sfxOn) return;
+  const ctx = ensureAudio();
+  if (!ctx) return;
+  const t = ctx.currentTime;
+  const seq = {
+    click: [[440, 0, 0.06]],
+    good: [[523, 0, 0.09], [659, 0.09, 0.09], [784, 0.18, 0.14]],
+    bad: [[330, 0, 0.12], [262, 0.12, 0.18]],
+    habit: [[587, 0, 0.08], [880, 0.08, 0.12]],
+    levelup: [[523, 0, 0.1], [659, 0.1, 0.1], [784, 0.2, 0.1], [1047, 0.3, 0.2]]
+  }[type] || [[440, 0, 0.06]];
+  seq.forEach(([freq, start, dur]) => {
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = "sine";
+    osc.frequency.value = freq;
+    gain.gain.setValueAtTime(0.0001, t + start);
+    gain.gain.exponentialRampToValueAtTime(0.14, t + start + 0.015);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + start + dur);
+    osc.connect(gain).connect(ctx.destination);
+    osc.start(t + start);
+    osc.stop(t + start + dur + 0.05);
+  });
+}
+
+const MELODY = [
+  [261.63, 293.66, 329.63], [220, 261.63, 329.63],
+  [196, 246.94, 293.66], [220, 261.63, 329.63]
+];
+let melStep = 0;
+
+function startMusic() {
+  const ctx = ensureAudio();
+  if (!ctx || musicNodes) return;
+  musicTimer = setInterval(() => {
+    const c = ensureAudio();
+    if (!c) return;
+    const chord = MELODY[melStep % MELODY.length];
+    melStep++;
+    const t = c.currentTime;
+    chord.forEach((freq, i) => {
+      const osc = c.createOscillator();
+      const gain = c.createGain();
+      osc.type = i === 0 ? "triangle" : "sine";
+      osc.frequency.value = freq;
+      gain.gain.setValueAtTime(0.0001, t);
+      gain.gain.exponentialRampToValueAtTime(0.035, t + 0.4);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + 2.6);
+      osc.connect(gain).connect(c.destination);
+      osc.start(t);
+      osc.stop(t + 2.8);
+    });
+    const arp = chord[(melStep) % chord.length] * 2;
+    const osc2 = c.createOscillator();
+    const g2 = c.createGain();
+    osc2.type = "sine";
+    osc2.frequency.value = arp;
+    g2.gain.setValueAtTime(0.0001, t + 1.2);
+    g2.gain.exponentialRampToValueAtTime(0.03, t + 1.25);
+    g2.gain.exponentialRampToValueAtTime(0.0001, t + 1.9);
+    osc2.connect(g2).connect(c.destination);
+    osc2.start(t + 1.2);
+    osc2.stop(t + 2.0);
+  }, 2800);
+  musicNodes = true;
+}
+function stopMusic() {
+  if (musicTimer) { clearInterval(musicTimer); musicTimer = null; }
+  musicNodes = null;
+}
+
+/* ================= UI POMOCNICZE ================= */
+
+const $ = id => document.getElementById(id);
+
+function showToast(msg) {
+  const t = $("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(t._to);
+  t._to = setTimeout(() => t.classList.remove("show"), 2600);
+}
+
+function setTheme(mode) {
+  document.documentElement.setAttribute("data-theme", mode);
+  $("btnTheme").textContent = mode === "dark" ? "☀️ Motyw" : "🌙 Motyw";
+  $("btnTheme").classList.toggle("active", mode === "dark");
+  state.theme = mode;
+  saveState();
+}
+
+function applySavedPrefs() {
+  const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+  setTheme(state.theme || (prefersDark ? "dark" : "light"));
+  state.sfxOn = state.sfxOn !== false;
+  $("btnSfx").classList.toggle("active", state.sfxOn);
+  $("btnMusic").classList.toggle("active", state.musicOn);
+  if (state.musicOn) { ensureAudio(); startMusic(); }
+}
+
+/* ================= NAWYKI ================= */
+
+function ensureHabitDay() {
+  const tk = todayKey();
+  if (state.habitDay !== tk) {
+    const hadYesterdayProgress = state.habitDay !== null;
+    if (hadYesterdayProgress) {
+      const doneCount = Object.values(state.habitsDone).filter(Boolean).length;
+      if (doneCount === 0) state.streak = 1;
+      else state.streak = (state.streak || 1) + 1;
+    }
+    state.habitDay = tk;
+    state.habitsDone = {};
+    saveState();
+  }
+}
+
+function renderHabits() {
+  ensureHabitDay();
+  const list = $("habitList");
+  list.innerHTML = "";
+  let done = 0, total = 0;
+  HABITS_DEF.forEach(h => {
+    total++;
+    const isDone = !!state.habitsDone[h.id];
+    if (isDone) done++;
+    const row = document.createElement("div");
+    row.className = "habit" + (isDone ? " done" : "");
+    row.innerHTML =
+      '<span class="ic">' + h.em + '</span>' +
+      '<span class="info"><span class="name">' + h.name + '</span><br><span class="dim">' + h.info + '</span></span>' +
+      '<span class="pts">+' + h.pts + ' XP</span>';
+    const btn = document.createElement("button");
+    btn.className = "do";
+    btn.textContent = isDone ? "✔ Zrobione" : "Odhacz";
+    btn.disabled = isDone;
+    if (!isDone) {
+      btn.addEventListener("click", () => {
+        state.habitsDone[h.id] = true;
+        sfx("habit");
+        newXp(h.pts);
+        const doneNow = HABITS_DEF.filter(x => state.habitsDone[x.id]).length;
+        if (doneNow === HABITS_DEF.length) {
+          state.perfectDays++;
+          showToast("🏆 Perfekcyjny dzień! Wszystkie nawyki odhaczone!");
+          sfx("levelup");
+        }
+        saveState();
+        checkBadges();
+        renderHabits();
+        renderStats();
+      });
+    }
+    row.appendChild(btn);
+    list.appendChild(row);
+  });
+  $("habitSummary").textContent = "Odhaczone dzisiaj: " + done + " z " + total + ". Seria dni: " + state.streak + " 🔥";
+}
+
+/* ================= STATY ================= */
+
+function renderStats() {
+  $("statLevel").textContent = state.level;
+  $("statXp").textContent = state.xp;
+  $("statStreak").textContent = state.streak || 1;
+  const inLevel = state.xp - (state.level - 1) * XP_PER_LEVEL;
+  const pct = Math.min(100, Math.round(inLevel / XP_PER_LEVEL * 100));
+  $("xpBar").style.width = pct + "%";
+  $("xpInfo").textContent = "Do kolejnego poziomu: " + (state.level * XP_PER_LEVEL - state.xp) + " XP";
+  const bl = $("badgeList");
+  bl.innerHTML = "";
+  BADGES.forEach(b => {
+    const has = state.badges.includes(b.id);
+    const sp = document.createElement("span");
+    sp.className = "badge";
+    sp.style.opacity = has ? "1" : "0.45";
+    sp.textContent = (has ? b.em + " " : "🔒 ") + b.name;
+    sp.title = b.desc;
+    bl.appendChild(sp);
+  });
+}
+
+/* ================= QUIZ ================= */
+
+let quizState = null;
+function startQuiz() {
+  quizState = { order: shuffle(QUIZ.map((_, i) => i)), idx: 0, score: 0 };
+  renderQuiz();
+}
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+function renderQuiz() {
+  const area = $("gameArea");
+  if (quizState.idx >= quizState.order.length) {
+    const pct = Math.round(quizState.score / QUIZ.length * 100);
+    area.innerHTML =
+      '<div class="levelup"><div class="big">' + (pct >= 80 ? "🏆" : pct >= 50 ? "👍" : "💪") + '</div>' +
+      '<h2>Wynik: ' + quizState.score + '/' + QUIZ.length + '</h2>' +
+      '<p class="dim">Zdobyte punkty: ' + quizState.score * 10 + ' XP</p></div>' +
+      '<div class="btnrow"><button class="primary" id="quizAgain">Zagraj ponownie 🔁</button></div>';
+    $("quizAgain").addEventListener("click", startQuiz);
+    return;
+  }
+  const item = QUIZ[quizState.order[quizState.idx]];
+  area.innerHTML =
+    '<p class="dim">Pytanie ' + (quizState.idx + 1) + ' z ' + QUIZ.length + ' · Poprawne: ' + quizState.score + '</p>' +
+    '<h3>' + item.q + '</h3>' +
+    '<div id="quizOpts"></div>' +
+    '<div id="quizFact"></div>';
+  const box = $("quizOpts");
+  item.opts.forEach((o, i) => {
+    const b = document.createElement("button");
+    b.className = "quiz-opt";
+    b.textContent = o;
+    b.addEventListener("click", () => {
+      const opts = box.querySelectorAll(".quiz-opt");
+      opts.forEach(x => x.disabled = true);
+      const ok = i === item.a;
+      if (ok) {
+        b.classList.add("correct");
+        quizState.score++;
+        state.quizCorrect++;
+        sfx("good");
+        newXp(10);
+      } else {
+        b.classList.add("wrong");
+        opts[item.a].classList.add("correct");
+        sfx("bad");
+      }
+      $("quizFact").innerHTML =
+        '<div class="factbox">💡 ' + item.fact + ' <a href="' + item.src.url + '" target="_blank" rel="noopener">Źródło: ' + item.src.label + '</a></div>' +
+        '<div class="btnrow"><button class="primary" id="quizNext">Następne pytanie ➡️</button></div>';
+      $("quizNext").addEventListener("click", () => { quizState.idx++; renderQuiz(); });
+      saveState();
+    });
+    box.appendChild(b);
+  });
+}
+
+/* ================= TALERZ ================= */
+
+const PLATE_ITEMS = [
+  { em: "🥦", name: "Brokuł", zone: "veg" },
+  { em: "🍅", name: "Pomidor", zone: "veg" },
+  { em: "🍌", name: "Banan", zone: "veg" },
+  { em: "🥕", name: "Marchewka", zone: "veg" },
+  { em: "🍞", name: "Chleb pełnoziarnisty", zone: "grain" },
+  { em: "🍚", name: "Ryż brązowy", zone: "grain" },
+  { em: "🍝", name: "Makaron razowy", zone: "grain" },
+  { em: "🐟", name: "Ryba", zone: "protein" },
+  { em: "🫘", name: "Fasola", zone: "protein" },
+  { em: "🥚", name: "Jajko", zone: "protein" },
+  { em: "🧀", name: "Ser (nabiał)", zone: "protein" }
+];
+const PLATE_ZONES = [
+  { id: "veg", label: "Warzywa i owoce (1/2 talerza)", em: "🥦" },
+  { id: "grain", label: "Zboża pełnoziarniste (1/4)", em: "🌾" },
+  { id: "protein", label: "Białko (1/4)", em: "🍳" }
+];
+let plateState = null;
+function startPlate() {
+  const items = shuffle(PLATE_ITEMS).slice(0, 8);
+  plateState = { queue: items, current: 0, correct: 0 };
+  renderPlate();
+}
+function renderPlate() {
+  const area = $("gameArea");
+  if (plateState.current >= plateState.queue.length) {
+    const win = plateState.correct === plateState.queue.length;
+    area.innerHTML =
+      '<div class="levelup"><div class="big">' + (win ? "🥗" : "🍽️") + '</div>' +
+      '<h2>Wynik: ' + plateState.correct + '/' + plateState.queue.length + '</h2>' +
+      '<p class="dim">+ ' + plateState.correct * 10 + ' XP. Pełne zalecenia: <a href="https://ncez.pzh.gov.pl/abc-zywienia/talerz-zdrowego-zywienia/" target="_blank" rel="noopener">Talerz Zdrowego Żywienia</a></p></div>' +
+      '<div class="btnrow"><button class="primary" id="plateAgain">Zagraj ponownie 🔁</button></div>';
+    $("plateAgain").addEventListener("click", startPlate);
+    if (plateState.correct * 2 >= plateState.queue.length) { state.plateWins++; newXp(plateState.correct * 10); checkBadges(); saveState(); }
+    return;
+  }
+  const item = plateState.queue[plateState.current];
+  area.innerHTML =
+    '<p class="dim">Produkt ' + (plateState.current + 1) + ' z ' + plateState.queue.length + '</p>' +
+    '<h3 style="text-align:center;font-size:1.4rem"><span style="font-size:2.4rem">' + item.em + '</span><br>' + item.name + '</h3>' +
+    '<p class="dim" style="text-align:center">Do której części talerza należy?</p>' +
+    '<div class="plate-wrap" id="plateWrap"></div>';
+  const wrap = $("plateWrap");
+  PLATE_ZONES.forEach(z => {
+    const d = document.createElement("div");
+    d.className = "plate-zone";
+    d.innerHTML = '<span class="ze">' + z.em + '</span>' + z.label;
+    d.addEventListener("click", () => {
+      const ok = z.id === item.zone;
+      d.classList.add("ok");
+      if (ok) { plateState.correct++; sfx("good"); } else { sfx("bad"); d.style.borderColor = "var(--danger)"; }
+      d.innerHTML = d.innerHTML + (ok ? " ✔" : " ✖");
+      setTimeout(() => {
+        plateState.current++;
+        renderPlate();
+        if (plateState.current < plateState.queue.length) { /* dalej */ }
+      }, 650);
+    });
+    wrap.appendChild(d);
+  });
+}
+
+/* ================= MEMORY ================= */
+
+const MEM_ICONS = ["💧", "🥦", "🍎", "🏃", "😴", "🥕", "🧘", "🚲"];
+let memState = null;
+function startMemory() {
+  const pairs = MEM_ICONS.concat(MEM_ICONS);
+  const cards = shuffle(pairs.map((em, i) => ({ em, id: i })));
+  memState = { cards, open: [], matched: 0, moves: 0, lock: false };
+  renderMemory();
+}
+function renderMemory() {
+  const area = $("gameArea");
+  area.innerHTML =
+    '<h3>🃏 Trening pamięci</h3>' +
+    '<p class="dim">Znajdź 8 par zdrowych ikon. Ćwiczenie uwagi i pamięci to też zdrowy nawyk! Ruchy: <span id="memMoves">0</span></p>' +
+    '<div class="memgrid" id="memGrid"></div>';
+  const grid = $("memGrid");
+  memState.cards.forEach((c, i) => {
+    const d = document.createElement("div");
+    d.className = "memcard";
+    d.dataset.idx = i;
+    d.innerHTML = "<span>" + c.em + "</span>";
+    d.addEventListener("click", () => flipCard(d, i));
+    grid.appendChild(d);
+  });
+}
+function flipCard(el, idx) {
+  if (memState.lock) return;
+  if (el.classList.contains("flip") || el.classList.contains("matched")) return;
+  el.classList.add("flip");
+  sfx("click");
+  memState.open.push({ el, idx });
+  if (memState.open.length === 2) {
+    memState.moves++;
+    $("memMoves").textContent = memState.moves;
+    const [a, b] = memState.open;
+    if (memState.cards[a.idx].em === memState.cards[b.idx].em) {
+      a.el.classList.add("matched");
+      b.el.classList.add("matched");
+      memState.matched++;
+      memState.open = [];
+      sfx("good");
+      if (memState.matched === MEM_ICONS.length) {
+        state.memoryWins++;
+        const bonus = Math.max(20, 120 - memState.moves * 5);
+        showToast("🃏 Wygrana w " + memState.moves + " ruchach! +" + bonus + " XP");
+        newXp(bonus);
+        checkBadges();
+        saveState();
+      }
+    } else {
+      memState.lock = true;
+      setTimeout(() => {
+        a.el.classList.remove("flip");
+        b.el.classList.remove("flip");
+        memState.open = [];
+        memState.lock = false;
+      }, 800);
+    }
+  }
+}
+
+/* ================= JADŁOSPISY ================= */
+
+function renderMenu(idx) {
+  const m = MENUS[idx];
+  let html = "<h3>" + m.title + "</h3>";
+  m.meals.forEach(([t, d]) => {
+    html += '<div class="meal"><div class="mt">' + t + '</div><div>' + d + '</div></div>';
+  });
+  $("menuBox").innerHTML = html;
+  document.querySelectorAll(".daybtn").forEach(b => {
+    b.style.background = +b.dataset.day === idx ? "var(--accent)" : "var(--bg-soft)";
+    b.style.color = +b.dataset.day === idx ? "#fff" : "var(--accent-dark)";
+  });
+}
+
+/* ================= GRUPY ================= */
+
+function renderCommunities(filter) {
+  const q = (filter || "").trim().toLowerCase();
+  const list = $("commList");
+  list.innerHTML = "";
+  const found = COMMUNITIES.filter(c =>
+    !q || c.name.toLowerCase().includes(q) || c.desc.toLowerCase().includes(q) || c.tags.some(t => t.includes(q))
+  );
+  if (found.length === 0) {
+    list.innerHTML = '<p class="dim">Brak wyników dla „' + filter + '". Spróbuj innej frazy, np. „dieta", „trening", „wsparcie".</p>';
+    return;
+  }
+  found.forEach(c => {
+    const d = document.createElement("div");
+    d.className = "community";
+    d.innerHTML =
+      '<span class="em">' + c.em + '</span>' +
+      '<div><div class="name"><a href="' + c.url + '" target="_blank" rel="noopener">' + c.name + '</a></div>' +
+      '<div class="dim">' + c.desc + '</div>' +
+      '<div>' + c.tags.map(t => '<span class="tag">#' + t + '</span>').join("") + '</div></div>';
+    list.appendChild(d);
+  });
+}
+
+/* ================= ŹRÓDŁA ================= */
+
+function renderSources() {
+  $("sourceList").innerHTML = SOURCES.map(([label, url]) =>
+    '<li><a href="' + url + '" target="_blank" rel="noopener">' + label + '</a></li>'
+  ).join("");
+  $("instList").innerHTML = INSTITUTIONS.map(([label, url]) =>
+    '<li><a href="' + url + '" target="_blank" rel="noopener">' + label + '</a></li>'
+  ).join("");
+}
+
+/* ================= INICJALIZACJA ================= */
+
+document.querySelectorAll(".tab").forEach(tab => {
+  tab.addEventListener("click", () => {
+    sfx("click");
+    document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+    document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+    tab.classList.add("active");
+    $("panel-" + tab.dataset.panel).classList.add("active");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+});
+
+$("btnTheme").addEventListener("click", () => {
+  sfx("click");
+  setTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark");
+});
+$("btnSfx").addEventListener("click", function () {
+  state.sfxOn = !state.sfxOn;
+  this.classList.toggle("active", state.sfxOn);
+  if (state.sfxOn) sfx("good");
+  saveState();
+});
+$("btnMusic").addEventListener("click", function () {
+  state.musicOn = !state.musicOn;
+  this.classList.toggle("active", state.musicOn);
+  if (state.musicOn) { ensureAudio(); startMusic(); showToast("🎵 Muzyka włączona"); }
+  else { stopMusic(); showToast("🎵 Muzyka wyłączona"); }
+  saveState();
+});
+
+$("btnStartHabits").addEventListener("click", () => document.querySelector('[data-panel="habits"]').click());
+$("btnStartQuiz").addEventListener("click", () => { document.querySelector('[data-panel="games"]').click(); startQuiz(); });
+
+$("btnQuiz").addEventListener("click", startQuiz);
+$("btnPlate").addEventListener("click", startPlate);
+$("btnMemory").addEventListener("click", startMemory);
+
+document.querySelectorAll(".daybtn").forEach(b =>
+  b.addEventListener("click", () => { sfx("click"); renderMenu(+b.dataset.day); })
+);
+
+$("commSearch").addEventListener("input", e => renderCommunities(e.target.value));
+
+$("btnReset").addEventListener("click", () => {
+  if (confirm("Na pewno wyczyścić cały postęp gry?")) {
+    try { localStorage.removeItem(STORE_KEY); } catch (e) {}
+    state = defaultState();
+    saveState();
+    renderStats();
+    renderHabits();
+    $("gameArea").innerHTML = "";
+    showToast("Postęp wyczyszczony. Powodzenia! 🌱");
+  }
+});
+
+applySavedPrefs();
+renderStats();
+renderHabits();
+renderMenu(0);
+renderSources();
+renderCommunities("");
+</script>
+</body>
+</html>
